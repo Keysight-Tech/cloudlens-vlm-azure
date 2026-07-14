@@ -34,7 +34,7 @@ esac; done
 [[ -z "$LOC"   ]] && { echo "ERROR: --location required" >&2; exit 1; }
 [[ -f "$IMAGE" ]] || { echo "ERROR: image not found: $IMAGE" >&2; exit 1; }
 
-AZ=(az); [[ -n "$SUB" ]] && AZ+=(--subscription "$SUB")
+AZ=(az); [[ -n "$SUB" ]] && az account set --subscription "$SUB" 2>/dev/null
 say(){ printf '\033[0;34m==>\033[0m %s\n' "$*"; }
 ok(){  printf '\033[0;32m[ok]\033[0m %s\n' "$*"; }
 run(){ if $DRY; then echo "  DRY: $*"; else "$@"; fi; }

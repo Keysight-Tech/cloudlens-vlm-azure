@@ -62,8 +62,7 @@ while [[ $# -gt 0 ]]; do case "$1" in
   -h|--help) grep '^#' "$0" | sed 's/^# \{0,1\}//'; exit 0;;
   *) echo "unknown arg: $1"; exit 1;;
 esac; done
-AZS=(); [[ -n "$SUB" ]] && AZS=(--subscription "$SUB")
-az_(){ az "${AZS[@]}" "$@"; }
+az_(){ az "$@"; }
 
 banner
 
@@ -79,7 +78,8 @@ if [[ "$CLOUD" != "$CURCLOUD" ]]; then
   fail "set the cloud and authenticate first"
 fi
 note "checking credentials ..."
-ACCT=$(az_ account show -o json 2>/dev/null) || { warn "not signed in."; note "az login   (or: az login --use-device-code)"; fail "authenticate and re-run"; }
+[[ -n "$SUB" ]] && az account set --subscription "$SUB" 2>/dev/null
+ACCT=$(az account show -o json 2>/dev/null) || { warn "not signed in."; note "az login   (or: az login --use-device-code)"; fail "authenticate and re-run"; }
 SUBID=$(python3 -c 'import json,sys;print(json.load(sys.stdin)["id"])' <<<"$ACCT")
 SUBNAME=$(python3 -c 'import json,sys;print(json.load(sys.stdin)["name"])' <<<"$ACCT")
 ok "Cloud ${B}${CLOUD}${R}   subscription ${B}${SUBNAME}${R}"
